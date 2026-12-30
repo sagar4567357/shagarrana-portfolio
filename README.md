@@ -50,3 +50,5 @@ A responsive, single-page portfolio built with Python, Flask, HTML, CSS, and Jav
 - `static/css/style.css` — visual design and responsive breakpoints
 - `static/js/script.js` — mobile menu and scroll reveal effects
 - `static/images/` — place a personal profile image here
+The XML sitemap is available at `/sitemap.xml` and lists the public portfolio page.
+

@@ -90,3 +90,11 @@ def contact():
 if __name__ == "__main__":
     # Use a production WSGI server for deployment; the built-in server is local only.
     app.run(debug=False)
+@app.get("/sitemap.xml")
+def sitemap():
+    """Publish the portfolio's public pages for search engine crawlers."""
+    from flask import Response
+
+    return Response(render_template("sitemap.xml"), mimetype="application/xml")
+
+
