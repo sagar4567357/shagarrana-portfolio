@@ -5,7 +5,7 @@ import os
 import secrets
 import warnings
 
-from flask import Flask, abort, flash, redirect, render_template, request, session, url_for
+from flask import Flask, Response, abort, flash, redirect, render_template, request, session, url_for
 
 app = Flask(__name__)
 
@@ -60,6 +60,21 @@ def home():
     return render_template("index.html")
 
 
+@app.get("/sitemap.xml")
+def sitemap():
+    """Publish the portfolio's public pages for search engine crawlers."""
+    xml = """<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://www.shagarrana.com.np/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>
+"""
+    return Response(xml, mimetype="application/xml")
+
+
 @app.post("/contact")
 def contact():
     """Validate the contact form on the server and show a clear result."""
@@ -90,11 +105,5 @@ def contact():
 if __name__ == "__main__":
     # Use a production WSGI server for deployment; the built-in server is local only.
     app.run(debug=False)
-@app.get("/sitemap.xml")
-def sitemap():
-    """Publish the portfolio's public pages for search engine crawlers."""
-    from flask import Response
-
-    return Response(render_template("sitemap.xml"), mimetype="application/xml")
 
 
