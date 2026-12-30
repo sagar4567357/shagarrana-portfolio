@@ -30,6 +30,8 @@ A responsive, single-page portfolio built with Python, Flask, HTML, CSS, and Jav
 
 6. Open `http://127.0.0.1:5000` in a browser. Stop the local server with `Ctrl+C`.
 
+The XML sitemap is available at `/sitemap.xml` and lists the public portfolio page.
+
 ## Deploy securely
 
 - Set `APP_ENV=production` and set `SECRET_KEY` to a private random value of at least 32 bytes. For example, generate one with `python -c "import secrets; print(secrets.token_hex(32))"` and store it in your hosting provider's secret settings. Production startup fails if `SECRET_KEY` is missing.
@@ -40,7 +42,8 @@ A responsive, single-page portfolio built with Python, Flask, HTML, CSS, and Jav
 
 - Replace the initials in the hero card with your own image when you have one. Put the image in `static/images/` and update the profile markup in `templates/index.html`.
 - Replace the email, phone, location, GitHub, and LinkedIn placeholders with details you want to publish.
-- The contact form checks required fields and email format on the server. To deliver messages, connect a mail service and store its credentials in environment variables.
+- The contact form sends messages to `xyzranasagar4@gmail.com` through Gmail SMTP. Set `SMTP_USERNAME` to a Gmail account and `SMTP_APP_PASSWORD` to that account's Google app password in your hosting provider's secret settings. Never commit the app password.
+- Gmail SMTP defaults to `smtp.gmail.com:465` with SSL. Set `SMTP_HOST` or `SMTP_PORT` only if your mail provider requires different values.
 - Contact submissions use a CSRF token and request bodies are capped at 16 KB.
 
 ## Files
@@ -50,5 +53,3 @@ A responsive, single-page portfolio built with Python, Flask, HTML, CSS, and Jav
 - `static/css/style.css` — visual design and responsive breakpoints
 - `static/js/script.js` — mobile menu and scroll reveal effects
 - `static/images/` — place a personal profile image here
-The XML sitemap is available at `/sitemap.xml` and lists the public portfolio page.
-

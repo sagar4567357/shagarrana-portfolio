@@ -3,11 +3,15 @@
 import hmac
 import os
 import secrets
+import smtplib
+import ssl
 import warnings
+from email.message import EmailMessage
 
 from flask import Flask, Response, abort, flash, redirect, render_template, request, session, url_for
 
 app = Flask(__name__)
+CONTACT_EMAIL = "xyzranasagar4@gmail.com"
 
 production = os.environ.get("APP_ENV", "development").lower() == "production"
 secret_key = os.environ.get("SECRET_KEY")
@@ -54,6 +58,27 @@ def add_security_headers(response):
     return response
 
 
+def send_contact_email(name, sender_email, subject, message):
+    """Send a contact form message through a configured Gmail SMTP account."""
+    username = os.environ.get("SMTP_USERNAME", "")
+    password = os.environ.get("SMTP_APP_PASSWORD", "")
+    if not username or not password:
+        raise RuntimeError("Contact email SMTP credentials are not configured")
+
+    email = EmailMessage()
+    email["Subject"] = f"Portfolio contact: {subject}"
+    email["From"] = username
+    email["To"] = CONTACT_EMAIL
+    email["Reply-To"] = sender_email
+    email.set_content(f"Name: {name}\nEmail: {sender_email}\n\n{message}")
+
+    host = os.environ.get("SMTP_HOST", "smtp.gmail.com")
+    port = int(os.environ.get("SMTP_PORT", "465"))
+    with smtplib.SMTP_SSL(host, port, context=ssl.create_default_context(), timeout=15) as smtp:
+        smtp.login(username, password)
+        smtp.send_message(email)
+
+
 @app.get("/")
 def home():
     """Render the single-page portfolio."""
@@ -96,12 +121,17 @@ def contact():
         flash("One or more fields are too long. Please shorten them and try again.", "error")
         return redirect(url_for("home") + "#contact")
 
-    flash("Thanks! Your message passed validation. Message delivery is not configured yet.", "success")
+    try:
+        send_contact_email(name, email, subject, message)
+    except Exception:
+        app.logger.exception("Could not deliver portfolio contact email")
+        flash("Sorry, your message could not be sent right now. Please try again later or email me directly.", "error")
+        return redirect(url_for("home") + "#contact")
+
+    flash("Thanks! Your message has been sent.", "success")
     return redirect(url_for("home") + "#contact")
 
 
 if __name__ == "__main__":
     # Use a production WSGI server for deployment; the built-in server is local only.
     app.run(debug=False)
-
-
