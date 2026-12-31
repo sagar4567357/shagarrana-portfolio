@@ -8,7 +8,7 @@ import ssl
 import warnings
 from email.message import EmailMessage
 
-from flask import Flask, Response, abort, flash, redirect, render_template, request, session, url_for
+from flask import Flask, abort, flash, redirect, render_template, request, send_from_directory, session, url_for
 
 app = Flask(__name__)
 CONTACT_EMAIL = "xyzranasagar4@gmail.com"
@@ -88,14 +88,7 @@ def home():
 @app.get("/sitemap.xml")
 def sitemap():
     """Publish the portfolio's public pages for search engine crawlers."""
-    xml = """<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://www.shagarrana.com.np/</loc>
-  </url>
-</urlset>
-"""
-    return Response(xml, mimetype="application/xml")
+    return send_from_directory(app.root_path, "sitemap.xml", mimetype="application/xml")
 
 
 @app.post("/contact")
